@@ -23,7 +23,7 @@ public class ChatBubblePanel : Panel
     public ChatBubblePanel()
     {
         AutoScroll = true;
-        BackColor = StudioTheme.CardSurface;
+        BackColor = MessengerTheme.StageBg;
         SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
     }
 
@@ -60,14 +60,14 @@ public class ChatBubblePanel : Panel
     private void RecalculateScroll()
     {
         using Graphics g = CreateGraphics();
-        int totalH = 14;
-        int usableW = Math.Max(260, ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 20);
+        int totalH = 16;
+        int usableW = Math.Max(260, ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 24);
         foreach (ChatMessage msg in _messages)
         {
             totalH += MeasureMessageHeight(g, msg, usableW) + 10;
         }
 
-        AutoScrollMinSize = new Size(0, totalH + 10);
+        AutoScrollMinSize = new Size(0, totalH + 12);
     }
 
     protected override void OnPaint(PaintEventArgs e)
@@ -75,16 +75,18 @@ public class ChatBubblePanel : Panel
         Graphics g = e.Graphics;
         g.SmoothingMode = SmoothingMode.AntiAlias;
         g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
-        g.Clear(StudioTheme.CardSurface);
+        g.Clear(MessengerTheme.StageBg);
 
         if (_messages.Count == 0)
         {
-            using Font emptyTitle = new("Segoe UI", 11F, FontStyle.Bold);
-            using Font emptySub = new("Segoe UI", 9F);
+            using Font emptyTitle = new("Segoe UI", 11.5F, FontStyle.Bold);
+            using Font emptySub = new("Segoe UI", 9.2F);
             using StringFormat fmt = new() { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
             int mid = Height / 2;
-            g.DrawString("Henüz mesaj yok", emptyTitle, new SolidBrush(StudioTheme.TextSecondary), new RectangleF(20, mid - 26, Width - 40, 26), fmt);
-            g.DrawString("Sunucuya bağlanıp ilk mesajınızı gönderin", emptySub, new SolidBrush(StudioTheme.TextMuted), new RectangleF(20, mid, Width - 40, 22), fmt);
+            using SolidBrush tBrush = new(MessengerTheme.TextDark);
+            using SolidBrush sBrush = new(MessengerTheme.TextMutedLight);
+            g.DrawString("Konuşma Alanı Hazır", emptyTitle, tBrush, new RectangleF(20, mid - 26, Width - 40, 26), fmt);
+            g.DrawString("Sol panelden sunucuya bağlanıp ilk mesajınızı gönderin", emptySub, sBrush, new RectangleF(20, mid, Width - 40, 22), fmt);
             return;
         }
 
@@ -125,13 +127,13 @@ public class ChatBubblePanel : Panel
             Size sz = TextRenderer.MeasureText(g, sysText, sysFont);
             int pillW = Math.Min(usableW - 20, sz.Width + 24);
             RectangleF pillRect = new((usableW - pillW) / 2f + 12, y + 2, pillW, 24);
-            using GraphicsPath pillPath = StudioTheme.CreateRoundedRect(pillRect, 12f);
-            using SolidBrush pillBg = new(StudioTheme.InputSurface);
-            using Pen pillBorder = new(StudioTheme.CardBorder, 1f);
+            using GraphicsPath pillPath = MessengerTheme.CreateRoundedRect(pillRect, 12f);
+            using SolidBrush pillBg = new(Color.White);
+            using Pen pillBorder = new(MessengerTheme.StageBorder, 1f);
             g.FillPath(pillBg, pillPath);
             g.DrawPath(pillBorder, pillPath);
-            TextRenderer.DrawText(g, sysText, sysFont, Rectangle.Round(pillRect), StudioTheme.TextSecondary,
-                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+            TextRenderer.DrawText(g, sysText, sysFont, Rectangle.Round(pillRect), MessengerTheme.TextMutedLight,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
             return;
         }
 
@@ -148,18 +150,18 @@ public class ChatBubblePanel : Panel
 
         Size bodySz = TextRenderer.MeasureText(g, msg.Content, bodyFont, new Size(maxBubbleW - 28, int.MaxValue), TextFormatFlags.WordBreak);
         Size headSz = TextRenderer.MeasureText(g, headerText, headerFont);
-        int bubbleW = Math.Clamp(Math.Max(bodySz.Width, headSz.Width) + 28, 150, maxBubbleW);
-        int bubbleH = Math.Max(50, bodySz.Height + 34);
+        int bubbleW = Math.Clamp(Math.Max(bodySz.Width, headSz.Width) + 28, 156, maxBubbleW);
+        int bubbleH = Math.Max(52, bodySz.Height + 34);
 
         Color fill = isPrivate
-            ? StudioTheme.VioletSoft
-            : isSelf ? StudioTheme.RoyalBlue : StudioTheme.AppCanvas;
+            ? MessengerTheme.VioletSoft
+            : isSelf ? MessengerTheme.Indigo : MessengerTheme.CardSurface;
         Color headColor = isPrivate
-            ? StudioTheme.Violet
-            : isSelf ? Color.FromArgb(219, 234, 254) : StudioTheme.TextSecondary;
+            ? MessengerTheme.Violet
+            : isSelf ? Color.FromArgb(224, 231, 255) : MessengerTheme.TextMutedLight;
         Color bodyColor = isPrivate
-            ? StudioTheme.TextPrimary
-            : isSelf ? Color.White : StudioTheme.TextPrimary;
+            ? MessengerTheme.TextDark
+            : isSelf ? Color.White : MessengerTheme.TextDark;
 
         int bubbleX;
         if (isSelf)
@@ -168,30 +170,30 @@ public class ChatBubblePanel : Panel
         }
         else
         {
-            // Left avatar circle
-            RectangleF avRect = new(12, y + 4, 30, 30);
-            using SolidBrush avBrush = new(isPrivate ? StudioTheme.Violet : StudioTheme.RoyalBlue);
+            RectangleF avRect = new(14, y + 4, 30, 30);
+            using SolidBrush avBrush = new(isPrivate ? MessengerTheme.Violet : MessengerTheme.Indigo);
             g.FillEllipse(avBrush, avRect);
             string initial = string.IsNullOrWhiteSpace(msg.Sender) ? "?" : msg.Sender[..1].ToUpperInvariant();
-            TextRenderer.DrawText(g, initial, new Font("Segoe UI", 9.5F, FontStyle.Bold), Rectangle.Round(avRect), Color.White,
-                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
-            bubbleX = 50;
+            using Font avFont = new("Segoe UI", 9.5F, FontStyle.Bold);
+            TextRenderer.DrawText(g, initial, avFont, Rectangle.Round(avRect), Color.White,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+            bubbleX = 52;
         }
 
         RectangleF bRect = new(bubbleX, y, bubbleW, bubbleH);
-        using GraphicsPath bPath = StudioTheme.CreateRoundedRect(bRect, 12f);
+        using GraphicsPath bPath = MessengerTheme.CreateRoundedRect(bRect, 12f);
         using SolidBrush bBrush = new(fill);
         g.FillPath(bBrush, bPath);
 
-        if (isPrivate)
+        if (isPrivate || !isSelf)
         {
-            using Pen pPen = new(Color.FromArgb(196, 181, 253), 1f);
+            using Pen pPen = new(isPrivate ? Color.FromArgb(196, 181, 253) : MessengerTheme.StageBorder, 1f);
             g.DrawPath(pPen, bPath);
         }
 
         TextRenderer.DrawText(g, headerText, headerFont, new Rectangle(bubbleX + 12, y + 7, bubbleW - 24, 16), headColor,
-            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
         TextRenderer.DrawText(g, msg.Content, bodyFont, new Rectangle(bubbleX + 12, y + 25, bubbleW - 24, bubbleH - 30), bodyColor,
-            TextFormatFlags.Left | TextFormatFlags.WordBreak);
+            TextFormatFlags.Left | TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
     }
 }
