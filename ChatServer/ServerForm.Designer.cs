@@ -14,260 +14,225 @@ partial class ServerForm
         base.Dispose(disposing);
     }
 
-    private StudioHeaderBar headerBar = null!;
-    private StudioFooterBar footerBar = null!;
-    private Panel pnlWorkspace = null!;
-
-    private Panel pnlStats = null!;
-    private StudioStatTile tilePort = null!;
-    private StudioStatTile tileIstemci = null!;
-    private StudioStatTile tileMesaj = null!;
-
-    private StudioCard cardKontrol = null!;
+    // Left Dark NOC Rail (Zero top header bar!)
+    private Panel pnlNocRail = null!;
+    private Label lblBrand = null!;
+    private Label lblStateBadge = null!;
     private Label lblPort = null!;
     private NumericUpDown numPort = null!;
-    private StudioButton btnBaslat = null!;
-    private StudioButton btnDurdur = null!;
-    private StudioTextBox txtDuyuru = null!;
-    private StudioButton btnDuyuru = null!;
-    private StudioButton btnKaydetLog = null!;
-
-    private SplitContainer splitAna = null!;
-    private StudioCard cardIstemciler = null!;
+    private NocButton btnBaslat = null!;
+    private NocButton btnDurdur = null!;
+    private NocKpiTile tilePort = null!;
+    private NocKpiTile tileIstemci = null!;
+    private NocKpiTile tileMesaj = null!;
     private Label lblIstemciler = null!;
     private ListBox lstIstemciler = null!;
-    private StudioCard cardLog = null!;
-    private Label lblLog = null!;
+    private NocButton btnKaydetLog = null!;
+
+    // Right Packet & Event Terminal
+    private Panel pnlTerminal = null!;
+    private Label lblLogHeader = null!;
     private RichTextBox rtbLog = null!;
+    private Panel pnlAnnouncement = null!;
+    private NocTextInput txtDuyuru = null!;
+    private NocButton btnDuyuru = null!;
 
     private void InitializeComponent()
     {
-        headerBar = new StudioHeaderBar();
-        footerBar = new StudioFooterBar();
-        pnlWorkspace = new Panel();
-        pnlStats = new Panel();
-        tilePort = new StudioStatTile();
-        tileIstemci = new StudioStatTile();
-        tileMesaj = new StudioStatTile();
-
-        cardKontrol = new StudioCard();
+        pnlNocRail = new Panel();
+        lblBrand = new Label();
+        lblStateBadge = new Label();
         lblPort = new Label();
         numPort = new NumericUpDown();
-        btnBaslat = new StudioButton();
-        btnDurdur = new StudioButton();
-        txtDuyuru = new StudioTextBox();
-        btnDuyuru = new StudioButton();
-        btnKaydetLog = new StudioButton();
-
-        splitAna = new SplitContainer();
-        cardIstemciler = new StudioCard();
+        btnBaslat = new NocButton();
+        btnDurdur = new NocButton();
+        tilePort = new NocKpiTile();
+        tileIstemci = new NocKpiTile();
+        tileMesaj = new NocKpiTile();
         lblIstemciler = new Label();
         lstIstemciler = new ListBox();
-        cardLog = new StudioCard();
-        lblLog = new Label();
-        rtbLog = new RichTextBox();
+        btnKaydetLog = new NocButton();
 
-        pnlWorkspace.SuspendLayout();
-        pnlStats.SuspendLayout();
-        cardKontrol.SuspendLayout();
+        pnlTerminal = new Panel();
+        lblLogHeader = new Label();
+        rtbLog = new RichTextBox();
+        pnlAnnouncement = new Panel();
+        txtDuyuru = new NocTextInput();
+        btnDuyuru = new NocButton();
+
+        pnlNocRail.SuspendLayout();
         ((System.ComponentModel.ISupportInitialize)numPort).BeginInit();
-        ((System.ComponentModel.ISupportInitialize)splitAna).BeginInit();
-        splitAna.Panel1.SuspendLayout();
-        splitAna.Panel2.SuspendLayout();
-        splitAna.SuspendLayout();
-        cardIstemciler.SuspendLayout();
-        cardLog.SuspendLayout();
+        pnlTerminal.SuspendLayout();
+        pnlAnnouncement.SuspendLayout();
         SuspendLayout();
 
-        // Hero Header
-        headerBar.IconKind = StudioIconKind.Chat;
-        headerBar.IconAccent = StudioTheme.Emerald;
-        headerBar.Title = "TCP Chat Server";
-        headerBar.Subtitle = "Çoklu İstemci TCP/IP Sunucusu, Yayın ve Duyuru Konsolu";
-        headerBar.BadgeText = "Sunucu Kapalı";
-
-        // Workspace
-        pnlWorkspace.Dock = DockStyle.Fill;
-        pnlWorkspace.BackColor = StudioTheme.AppCanvas;
-        pnlWorkspace.Padding = new Padding(18, 14, 18, 14);
-        pnlWorkspace.Controls.Add(splitAna);
-        pnlWorkspace.Controls.Add(cardKontrol);
-        pnlWorkspace.Controls.Add(pnlStats);
-
-        // KPI Tiles
-        pnlStats.Dock = DockStyle.Top;
-        pnlStats.BackColor = StudioTheme.AppCanvas;
-        pnlStats.Height = 78;
-        pnlStats.Padding = new Padding(0, 0, 0, 10);
-        pnlStats.Controls.AddRange(new Control[] { tilePort, tileIstemci, tileMesaj });
-        pnlStats.Resize += (_, _) =>
+        // Left NOC Rail
+        pnlNocRail.Dock = DockStyle.Left;
+        pnlNocRail.Width = 300;
+        pnlNocRail.BackColor = NocTheme.RailBg;
+        pnlNocRail.Padding = new Padding(16);
+        pnlNocRail.Controls.AddRange(new Control[]
         {
-            int w = pnlStats.ClientSize.Width;
-            int tileW = (w - 24) / 3;
-            tilePort.Width = tileW;
-            tileIstemci.Left = tileW + 12;
-            tileIstemci.Width = tileW;
-            tileMesaj.Left = (tileW + 12) * 2;
-            tileMesaj.Width = w - tileMesaj.Left;
-        };
-
-        tilePort.Location = new Point(0, 0);
-        tilePort.Size = new Size(300, 68);
-        tilePort.AccentColor = StudioTheme.RoyalBlue;
-        tilePort.Caption = "Dinlenen Port";
-        tilePort.ValueText = "5000";
-
-        tileIstemci.Location = new Point(312, 0);
-        tileIstemci.Size = new Size(300, 68);
-        tileIstemci.AccentColor = StudioTheme.Emerald;
-        tileIstemci.Caption = "Bağlı İstemci";
-        tileIstemci.ValueText = "0";
-
-        tileMesaj.Location = new Point(624, 0);
-        tileMesaj.Size = new Size(300, 68);
-        tileMesaj.AccentColor = StudioTheme.Violet;
-        tileMesaj.Caption = "Kayıtlı Olay";
-        tileMesaj.ValueText = "0";
-
-        // Control & Announcement Card
-        cardKontrol.Dock = DockStyle.Top;
-        cardKontrol.Height = 110;
-        cardKontrol.Padding = new Padding(14, 12, 14, 12);
-        cardKontrol.Controls.AddRange(new Control[]
-        {
-            lblPort, numPort, btnBaslat, btnDurdur, btnKaydetLog, txtDuyuru, btnDuyuru
+            lblBrand, lblStateBadge, lblPort, numPort,
+            btnBaslat, btnDurdur,
+            tilePort, tileIstemci, tileMesaj,
+            lblIstemciler, lstIstemciler, btnKaydetLog
         });
-        cardKontrol.Resize += (_, _) =>
+        pnlNocRail.Resize += (_, _) =>
         {
-            int w = Math.Max(400, cardKontrol.ClientSize.Width - 28);
-            btnKaydetLog.Left = 14 + w - btnKaydetLog.Width;
-            btnDuyuru.Left = 14 + w - btnDuyuru.Width;
-            txtDuyuru.Width = Math.Max(180, btnDuyuru.Left - 24);
+            btnKaydetLog.Top = pnlNocRail.ClientSize.Height - btnKaydetLog.Height - 16;
+            lstIstemciler.Height = Math.Max(80, btnKaydetLog.Top - lstIstemciler.Top - 12);
         };
 
-        lblPort.Location = new Point(14, 20);
-        lblPort.Size = new Size(42, 22);
-        lblPort.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-        lblPort.ForeColor = StudioTheme.TextSecondary;
-        lblPort.Text = "Port";
+        lblBrand.Location = new Point(16, 16);
+        lblBrand.Size = new Size(268, 24);
+        lblBrand.Font = new Font("Consolas", 11.5F, FontStyle.Bold);
+        lblBrand.ForeColor = NocTheme.Cyan;
+        lblBrand.Text = "PULSE NOC // TCP SERVER";
 
-        numPort.Location = new Point(60, 17);
-        numPort.Size = new Size(84, 26);
-        numPort.Font = new Font("Segoe UI", 9.5F);
+        lblStateBadge.Location = new Point(16, 44);
+        lblStateBadge.Size = new Size(268, 26);
+        lblStateBadge.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+        lblStateBadge.BackColor = NocTheme.RoseSoft;
+        lblStateBadge.ForeColor = Color.FromArgb(254, 205, 211);
+        lblStateBadge.TextAlign = ContentAlignment.MiddleCenter;
+        lblStateBadge.Text = "SUNUCU KAPALI";
+
+        lblPort.Location = new Point(16, 86);
+        lblPort.Size = new Size(74, 22);
+        lblPort.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+        lblPort.ForeColor = NocTheme.TextDim;
+        lblPort.Text = "Port No:";
+
+        numPort.Location = new Point(92, 83);
+        numPort.Size = new Size(192, 26);
+        numPort.BackColor = NocTheme.InputBg;
+        numPort.ForeColor = NocTheme.TextBright;
+        numPort.Font = new Font("Consolas", 9.5F);
         numPort.Minimum = 1024;
         numPort.Maximum = 65535;
         numPort.Value = 5000;
 
-        btnBaslat.Variant = StudioButtonVariant.Success;
-        btnBaslat.Glyph = StudioGlyph.Play;
-        btnBaslat.Location = new Point(150, 12);
-        btnBaslat.Size = new Size(164, 38);
-        btnBaslat.Text = "Sunucuyu Başlat";
+        btnBaslat.Variant = NocVariant.Emerald;
+        btnBaslat.Glyph = NocGlyph.Play;
+        btnBaslat.Location = new Point(16, 118);
+        btnBaslat.Size = new Size(130, 36);
+        btnBaslat.Text = "Başlat";
         btnBaslat.Click += BtnBaslat_Click;
 
-        btnDurdur.Variant = StudioButtonVariant.Destructive;
-        btnDurdur.Glyph = StudioGlyph.Stop;
-        btnDurdur.Location = new Point(324, 12);
-        btnDurdur.Size = new Size(168, 38);
+        btnDurdur.Variant = NocVariant.Rose;
+        btnDurdur.Glyph = NocGlyph.Stop;
+        btnDurdur.Location = new Point(154, 118);
+        btnDurdur.Size = new Size(130, 36);
         btnDurdur.Enabled = false;
-        btnDurdur.Text = "Sunucuyu Durdur";
+        btnDurdur.Text = "Durdur";
         btnDurdur.Click += BtnDurdur_Click;
 
-        btnKaydetLog.Variant = StudioButtonVariant.Secondary;
-        btnKaydetLog.Glyph = StudioGlyph.Export;
-        btnKaydetLog.Location = new Point(774, 12);
-        btnKaydetLog.Size = new Size(176, 38);
-        btnKaydetLog.Text = "Geçmişi Kaydet";
-        btnKaydetLog.Click += BtnKaydetLog_Click;
+        tilePort.Location = new Point(16, 166);
+        tilePort.Size = new Size(268, 52);
+        tilePort.AccentColor = NocTheme.Cyan;
+        tilePort.Caption = "Dinlenen Port";
+        tilePort.ValueText = "5000";
 
-        txtDuyuru.Location = new Point(14, 58);
-        txtDuyuru.Size = new Size(760, 38);
-        txtDuyuru.PlaceholderText = "Tüm bağlı istemcilere sistem duyurusu gönder...";
-        txtDuyuru.Enabled = false;
-        txtDuyuru.InputKeyDown += TxtDuyuru_KeyDown;
+        tileIstemci.Location = new Point(16, 224);
+        tileIstemci.Size = new Size(268, 52);
+        tileIstemci.AccentColor = NocTheme.Emerald;
+        tileIstemci.Caption = "Aktif İstemci";
+        tileIstemci.ValueText = "0";
 
-        btnDuyuru.Variant = StudioButtonVariant.Primary;
-        btnDuyuru.Glyph = StudioGlyph.Send;
-        btnDuyuru.Location = new Point(784, 58);
-        btnDuyuru.Size = new Size(162, 38);
-        btnDuyuru.Enabled = false;
-        btnDuyuru.Text = "Duyuru Gönder";
-        btnDuyuru.Click += BtnDuyuru_Click;
+        tileMesaj.Location = new Point(16, 282);
+        tileMesaj.Size = new Size(268, 52);
+        tileMesaj.AccentColor = NocTheme.Violet;
+        tileMesaj.Caption = "Kayıtlı Olay";
+        tileMesaj.ValueText = "0";
 
-        // SplitContainer
-        splitAna.Dock = DockStyle.Fill;
-        splitAna.BackColor = StudioTheme.AppCanvas;
-        splitAna.SplitterDistance = 320;
-        splitAna.SplitterWidth = 14;
-        splitAna.Panel1.BackColor = StudioTheme.AppCanvas;
-        splitAna.Panel1.Padding = new Padding(0, 12, 0, 0);
-        splitAna.Panel2.BackColor = StudioTheme.AppCanvas;
-        splitAna.Panel2.Padding = new Padding(0, 12, 0, 0);
-        splitAna.Panel1.Controls.Add(cardIstemciler);
-        splitAna.Panel2.Controls.Add(cardLog);
+        lblIstemciler.Location = new Point(16, 346);
+        lblIstemciler.Size = new Size(268, 20);
+        lblIstemciler.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+        lblIstemciler.ForeColor = NocTheme.Cyan;
+        lblIstemciler.Text = "BAĞLI İSTEMCİLER (0)";
 
-        cardIstemciler.Dock = DockStyle.Fill;
-        cardIstemciler.Padding = new Padding(14);
-        cardIstemciler.Controls.Add(lstIstemciler);
-        cardIstemciler.Controls.Add(lblIstemciler);
-
-        lblIstemciler.Dock = DockStyle.Top;
-        lblIstemciler.Height = 28;
-        lblIstemciler.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
-        lblIstemciler.ForeColor = StudioTheme.TextPrimary;
-        lblIstemciler.Text = "Bağlı İstemciler (0)";
-
-        lstIstemciler.Dock = DockStyle.Fill;
+        lstIstemciler.Location = new Point(16, 370);
+        lstIstemciler.Size = new Size(268, 210);
         lstIstemciler.BorderStyle = BorderStyle.None;
-        lstIstemciler.BackColor = StudioTheme.CardSurface;
+        lstIstemciler.BackColor = NocTheme.RailBg;
         lstIstemciler.DrawMode = DrawMode.OwnerDrawFixed;
         lstIstemciler.ItemHeight = 46;
         lstIstemciler.IntegralHeight = false;
         lstIstemciler.DrawItem += LstIstemciler_DrawItem;
 
-        cardLog.Dock = DockStyle.Fill;
-        cardLog.Padding = new Padding(14);
-        cardLog.Controls.Add(rtbLog);
-        cardLog.Controls.Add(lblLog);
+        btnKaydetLog.Variant = NocVariant.Ghost;
+        btnKaydetLog.Glyph = NocGlyph.Export;
+        btnKaydetLog.Location = new Point(16, 594);
+        btnKaydetLog.Size = new Size(268, 36);
+        btnKaydetLog.Text = "Log Kaydını Dışa Aktar (.txt)";
+        btnKaydetLog.Click += BtnKaydetLog_Click;
 
-        lblLog.Dock = DockStyle.Top;
-        lblLog.Height = 28;
-        lblLog.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
-        lblLog.ForeColor = StudioTheme.TextPrimary;
-        lblLog.Text = "Sunucu Olay ve Mesaj Kayıtları";
+        // Right Packet Terminal
+        pnlTerminal.Dock = DockStyle.Fill;
+        pnlTerminal.BackColor = NocTheme.ConsoleBg;
+        pnlTerminal.Padding = new Padding(16, 14, 16, 16);
+        pnlTerminal.Controls.Add(rtbLog);
+        pnlTerminal.Controls.Add(lblLogHeader);
+        pnlTerminal.Controls.Add(pnlAnnouncement);
+
+        lblLogHeader.Dock = DockStyle.Top;
+        lblLogHeader.Height = 28;
+        lblLogHeader.Font = new Font("Consolas", 9.5F, FontStyle.Bold);
+        lblLogHeader.ForeColor = NocTheme.Cyan;
+        lblLogHeader.Text = ">> SUNUCU OLAY VE PAKET YAYIN KONSOLU";
 
         rtbLog.Dock = DockStyle.Fill;
         rtbLog.BorderStyle = BorderStyle.None;
-        rtbLog.BackColor = StudioTheme.InputSurface;
-        rtbLog.ForeColor = StudioTheme.TextPrimary;
+        rtbLog.BackColor = NocTheme.ConsoleBg;
+        rtbLog.ForeColor = NocTheme.TextBright;
         rtbLog.Font = new Font("Consolas", 9.5F);
         rtbLog.ReadOnly = true;
 
-        // MainForm
+        pnlAnnouncement.Dock = DockStyle.Bottom;
+        pnlAnnouncement.Height = 54;
+        pnlAnnouncement.BackColor = NocTheme.RailBg;
+        pnlAnnouncement.Padding = new Padding(10);
+        pnlAnnouncement.Controls.Add(txtDuyuru);
+        pnlAnnouncement.Controls.Add(btnDuyuru);
+        pnlAnnouncement.Resize += (_, _) =>
+        {
+            btnDuyuru.Left = pnlAnnouncement.ClientSize.Width - btnDuyuru.Width - 10;
+            txtDuyuru.Width = Math.Max(160, btnDuyuru.Left - 20);
+        };
+
+        txtDuyuru.Location = new Point(10, 9);
+        txtDuyuru.Size = new Size(490, 36);
+        txtDuyuru.PlaceholderText = "Tüm bağlı istemcilere sistem duyurusu yayınla...";
+        txtDuyuru.Enabled = false;
+        txtDuyuru.InputKeyDown += TxtDuyuru_KeyDown;
+
+        btnDuyuru.Variant = NocVariant.Cyan;
+        btnDuyuru.Glyph = NocGlyph.Send;
+        btnDuyuru.Location = new Point(510, 9);
+        btnDuyuru.Size = new Size(148, 36);
+        btnDuyuru.Enabled = false;
+        btnDuyuru.Text = "Duyuru Gönder";
+        btnDuyuru.Click += BtnDuyuru_Click;
+
+        // ServerForm
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
-        BackColor = StudioTheme.AppCanvas;
+        BackColor = NocTheme.ConsoleBg;
         ClientSize = new Size(1000, 640);
         MinimumSize = new Size(840, 520);
-        Controls.Add(pnlWorkspace);
-        Controls.Add(footerBar);
-        Controls.Add(headerBar);
+        Controls.Add(pnlTerminal);
+        Controls.Add(pnlNocRail);
         Name = "ServerForm";
         StartPosition = FormStartPosition.CenterScreen;
-        Text = "YMH 219 — TCP Chat Sunucusu";
+        Text = "YMH 219 — Pulse NOC TCP Sunucusu";
         Load += ServerForm_Load;
         FormClosing += ServerForm_FormClosing;
 
-        pnlWorkspace.ResumeLayout(false);
-        pnlStats.ResumeLayout(false);
-        cardKontrol.ResumeLayout(false);
+        pnlNocRail.ResumeLayout(false);
         ((System.ComponentModel.ISupportInitialize)numPort).EndInit();
-        splitAna.Panel1.ResumeLayout(false);
-        splitAna.Panel2.ResumeLayout(false);
-        ((System.ComponentModel.ISupportInitialize)splitAna).EndInit();
-        splitAna.ResumeLayout(false);
-        cardIstemciler.ResumeLayout(false);
-        cardLog.ResumeLayout(false);
+        pnlTerminal.ResumeLayout(false);
+        pnlAnnouncement.ResumeLayout(false);
         ResumeLayout(false);
     }
 }

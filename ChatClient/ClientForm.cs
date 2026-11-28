@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -5,6 +6,7 @@ using System.Drawing.Drawing2D;
 using System.Drawing.Text;
 using System.IO;
 using System.Text;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using ChatClient.Services;
 using ChatClient.UI;
@@ -16,6 +18,7 @@ public partial class ClientForm : Form
 {
     private readonly TcpChatClient _client;
     private const string GenelOda = "Herkes (Genel Oda)";
+    private bool _autoConnectOnLoad;
 
     public ClientForm()
     {
@@ -27,40 +30,49 @@ public partial class ClientForm : Form
         _client.ErrorOccurred += Client_ErrorOccurred;
     }
 
-    private void ClientForm_Load(object? sender, EventArgs e)
+    private async void ClientForm_Load(object? sender, EventArgs e)
     {
         lstKullanicilar.Items.Clear();
         lstKullanicilar.Items.Add(GenelOda);
         lstKullanicilar.SelectedIndex = 0;
 
-        Shown += (_, _) =>
-        {
-            int avail = splitAna.ClientSize.Width;
-            if (avail > 580)
-            {
-                splitAna.Panel1MinSize = 240;
-                splitAna.Panel2MinSize = 320;
-                splitAna.FixedPanel = FixedPanel.Panel1;
-                splitAna.SplitterDistance = Math.Clamp(265, 240, avail - 320);
-            }
-        };
-
         string[] args = Environment.GetCommandLineArgs();
-        for (int i = 0; i < args.Length - 1; i++)
+        for (int i = 0; i < args.Length; i++)
         {
-            if (args[i] == "--user" && !string.IsNullOrWhiteSpace(args[i + 1]))
+            if (args[i] == "--user" && i + 1 < args.Length && !string.IsNullOrWhiteSpace(args[i + 1]))
             {
                 txtKullaniciAdi.Text = args[i + 1];
+            }
+            else if (args[i] == "--port" && i + 1 < args.Length && int.TryParse(args[i + 1], out int p))
+            {
+                numPort.Value = Math.Clamp(p, (int)numPort.Minimum, (int)numPort.Maximum);
+            }
+            else if (args[i] == "--connect")
+            {
+                _autoConnectOnLoad = true;
             }
         }
 
         ApplyConnectionState(false, "Bağlantı bekleniyor...");
+
+        if (_autoConnectOnLoad)
+        {
+            await Task.Delay(250);
+            await ConnectNowAsync();
+        }
     }
 
     private async void BtnBaglan_Click(object? sender, EventArgs e)
     {
+        await ConnectNowAsync();
+    }
+
+    private async Task ConnectNowAsync()
+    {
         btnBaglan.Enabled = false;
-        footerBar.SetStatus("Sunucuya bağlanılıyor...", null, StudioTheme.Amber);
+        lblConnBadge.BackColor = Color.FromArgb(84, 52, 18);
+        lblConnBadge.ForeColor = Color.FromArgb(252, 211, 77);
+        lblConnBadge.Text = "Sunucuya bağlanılıyor...";
         try
         {
             await _client.ConnectAsync(txtHost.Text, (int)numPort.Value, txtKullaniciAdi.Text);
@@ -70,7 +82,9 @@ public partial class ClientForm : Form
         catch (Exception ex)
         {
             btnBaglan.Enabled = true;
-            footerBar.SetStatus("Bağlantı başarısız.", null, StudioTheme.Rose);
+            lblConnBadge.BackColor = MessengerTheme.RoseSoft;
+            lblConnBadge.ForeColor = Color.FromArgb(254, 205, 211);
+            lblConnBadge.Text = "Bağlantı başarısız";
             MessageBox.Show(ex.Message, "Bağlantı Hatası", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }
@@ -94,7 +108,7 @@ public partial class ClientForm : Form
         }
     }
 
-    private async System.Threading.Tasks.Task SendCurrentMessageAsync()
+    private async Task SendCurrentMessageAsync()
     {
         string text = txtMesaj.Text.Trim();
         if (string.IsNullOrWhiteSpace(text)) return;
@@ -116,8 +130,9 @@ public partial class ClientForm : Form
     {
         string target = lstKullanicilar.SelectedItem?.ToString() ?? GenelOda;
         lblSohbetBaslik.Text = target == GenelOda
-            ? "Alıcı: Herkes (Genel Oda)"
+            ? "# Herkes (Genel Oda)"
             : $"Özel Mesaj: {target}";
+        lblSohbetBaslik.ForeColor = target == GenelOda ? MessengerTheme.TextDark : MessengerTheme.Violet;
     }
 
     private void BtnSohbetKaydet_Click(object? sender, EventArgs e)
@@ -188,7 +203,7 @@ public partial class ClientForm : Form
             else
                 lstKullanicilar.SelectedIndex = 0;
 
-            footerBar.SetStatus(footerBar.StatusText, $"Çevrimiçi: {users.Count} kullanıcı");
+            lblStageMeta.Text = $"Çevrimiçi: {users.Count} kullanıcı";
         }
         finally
         {
@@ -215,13 +230,18 @@ public partial class ClientForm : Form
 
         if (connected)
         {
-            headerBar.SetBadge($"Bağlı ({_client.Username})", StudioTheme.EmeraldSoft, StudioTheme.EmeraldHover, StudioTheme.Emerald);
-            footerBar.SetStatus(info, null, StudioTheme.Emerald);
+            lblConnBadge.BackColor = MessengerTheme.EmeraldSoft;
+            lblConnBadge.ForeColor = Color.FromArgb(167, 243, 208);
+            lblConnBadge.Text = $"Çevrimiçi ({_client.Username})";
+            lblStageMeta.ForeColor = MessengerTheme.Emerald;
         }
         else
         {
-            headerBar.SetBadge("Bağlı Değil", StudioTheme.RoseSoft, StudioTheme.RoseHover, StudioTheme.Rose);
-            footerBar.SetStatus(info, "Çevrimdışı", StudioTheme.Rose);
+            lblConnBadge.BackColor = MessengerTheme.RoseSoft;
+            lblConnBadge.ForeColor = Color.FromArgb(254, 205, 211);
+            lblConnBadge.Text = string.IsNullOrWhiteSpace(info) ? "Çevrimdışı" : info;
+            lblStageMeta.ForeColor = MessengerTheme.TextMutedLight;
+            lblStageMeta.Text = "Çevrimdışı";
         }
     }
 
@@ -252,30 +272,32 @@ public partial class ClientForm : Form
         g.SmoothingMode = SmoothingMode.AntiAlias;
         g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
 
-        using SolidBrush bg = new(StudioTheme.CardSurface);
+        using SolidBrush bg = new(MessengerTheme.SidebarBg);
         g.FillRectangle(bg, e.Bounds);
 
         bool selected = (e.State & DrawItemState.Selected) == DrawItemState.Selected;
         Rectangle row = new(e.Bounds.X + 2, e.Bounds.Y + 3, e.Bounds.Width - 6, e.Bounds.Height - 6);
-        using GraphicsPath path = StudioTheme.CreateRoundedRect(row, 9f);
-        using SolidBrush rowBg = new(selected ? StudioTheme.RoyalBlueSoft : StudioTheme.InputSurface);
-        using Pen rowBorder = new(selected ? StudioTheme.RoyalBlue : StudioTheme.CardBorder, selected ? 1.5f : 1f);
+        using GraphicsPath path = MessengerTheme.CreateRoundedRect(row, 9f);
+        using SolidBrush rowBg = new(selected ? MessengerTheme.Indigo : MessengerTheme.SidebarCard);
+        using Pen rowBorder = new(selected ? Color.FromArgb(129, 140, 248) : MessengerTheme.SidebarBorder, 1f);
         g.FillPath(rowBg, path);
         g.DrawPath(rowBorder, path);
 
         bool isRoom = name == GenelOda;
         RectangleF av = new(row.X + 10, row.Y + 6, 24, 24);
-        using SolidBrush avBrush = new(isRoom ? StudioTheme.RoyalBlue : StudioTheme.Emerald);
+        using SolidBrush avBrush = new(isRoom ? Color.FromArgb(99, 102, 241) : MessengerTheme.Emerald);
         g.FillEllipse(avBrush, av);
 
         string avChar = isRoom ? "#" : (string.IsNullOrWhiteSpace(name) ? "?" : name[..1].ToUpperInvariant());
-        TextRenderer.DrawText(g, avChar, new Font("Segoe UI", 9F, FontStyle.Bold), Rectangle.Round(av), Color.White,
-            TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+        using Font avFont = new("Segoe UI", 9F, FontStyle.Bold);
+        using Font nameFont = new("Segoe UI", 9.2F, selected ? FontStyle.Bold : FontStyle.Regular);
+        TextRenderer.DrawText(g, avChar, avFont, Rectangle.Round(av), Color.White,
+            TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
 
-        TextRenderer.DrawText(g, name, new Font("Segoe UI", 9.5F, selected ? FontStyle.Bold : FontStyle.Regular),
+        TextRenderer.DrawText(g, name, nameFont,
             new Rectangle(row.X + 42, row.Y, row.Width - 52, row.Height),
-            selected ? StudioTheme.RoyalBlueHover : StudioTheme.TextPrimary,
-            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+            Color.White,
+            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
     }
 
     private void ClientForm_FormClosing(object? sender, FormClosingEventArgs e)

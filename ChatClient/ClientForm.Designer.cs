@@ -14,256 +14,243 @@ partial class ClientForm
         base.Dispose(disposing);
     }
 
-    private StudioHeaderBar headerBar = null!;
-    private StudioFooterBar footerBar = null!;
-    private Panel pnlWorkspace = null!;
-
-    private StudioCard cardBaglanti = null!;
+    // Left Deep-Indigo Sidebar (Zero horizontal top header bar!)
+    private Panel pnlSidebar = null!;
+    private Label lblBrand = null!;
+    private Label lblConnBadge = null!;
     private Label lblIp = null!;
-    private StudioTextBox txtHost = null!;
+    private MessengerTextBox txtHost = null!;
     private Label lblPort = null!;
     private NumericUpDown numPort = null!;
     private Label lblKullanici = null!;
-    private StudioTextBox txtKullaniciAdi = null!;
-    private StudioButton btnBaglan = null!;
-    private StudioButton btnBaglantiyiKes = null!;
-
-    private SplitContainer splitAna = null!;
-    private StudioCard cardKisiler = null!;
+    private MessengerTextBox txtKullaniciAdi = null!;
+    private MessengerButton btnBaglan = null!;
+    private MessengerButton btnBaglantiyiKes = null!;
     private Label lblKisilerBaslik = null!;
     private ListBox lstKullanicilar = null!;
-    private StudioButton btnSohbetKaydet = null!;
+    private MessengerButton btnSohbetKaydet = null!;
 
-    private StudioCard cardSohbet = null!;
+    // Right Full-Height Conversation Stage
+    private Panel pnlConversation = null!;
+    private Panel pnlStageContext = null!;
     private Label lblSohbetBaslik = null!;
+    private Label lblStageMeta = null!;
     private ChatBubblePanel bubblePanel = null!;
     private Panel pnlGonderBar = null!;
-    private StudioTextBox txtMesaj = null!;
-    private StudioButton btnGonder = null!;
+    private MessengerTextBox txtMesaj = null!;
+    private MessengerButton btnGonder = null!;
 
     private void InitializeComponent()
     {
-        headerBar = new StudioHeaderBar();
-        footerBar = new StudioFooterBar();
-        pnlWorkspace = new Panel();
-
-        cardBaglanti = new StudioCard();
+        pnlSidebar = new Panel();
+        lblBrand = new Label();
+        lblConnBadge = new Label();
         lblIp = new Label();
-        txtHost = new StudioTextBox();
+        txtHost = new MessengerTextBox(darkMode: true);
         lblPort = new Label();
         numPort = new NumericUpDown();
         lblKullanici = new Label();
-        txtKullaniciAdi = new StudioTextBox();
-        btnBaglan = new StudioButton();
-        btnBaglantiyiKes = new StudioButton();
-
-        splitAna = new SplitContainer();
-        cardKisiler = new StudioCard();
+        txtKullaniciAdi = new MessengerTextBox(darkMode: true);
+        btnBaglan = new MessengerButton();
+        btnBaglantiyiKes = new MessengerButton();
         lblKisilerBaslik = new Label();
         lstKullanicilar = new ListBox();
-        btnSohbetKaydet = new StudioButton();
+        btnSohbetKaydet = new MessengerButton();
 
-        cardSohbet = new StudioCard();
+        pnlConversation = new Panel();
+        pnlStageContext = new Panel();
         lblSohbetBaslik = new Label();
+        lblStageMeta = new Label();
         bubblePanel = new ChatBubblePanel();
         pnlGonderBar = new Panel();
-        txtMesaj = new StudioTextBox();
-        btnGonder = new StudioButton();
+        txtMesaj = new MessengerTextBox(darkMode: false);
+        btnGonder = new MessengerButton();
 
-        pnlWorkspace.SuspendLayout();
-        cardBaglanti.SuspendLayout();
+        pnlSidebar.SuspendLayout();
         ((System.ComponentModel.ISupportInitialize)numPort).BeginInit();
-        ((System.ComponentModel.ISupportInitialize)splitAna).BeginInit();
-        splitAna.Panel1.SuspendLayout();
-        splitAna.Panel2.SuspendLayout();
-        splitAna.SuspendLayout();
-        cardKisiler.SuspendLayout();
-        cardSohbet.SuspendLayout();
+        pnlConversation.SuspendLayout();
+        pnlStageContext.SuspendLayout();
         pnlGonderBar.SuspendLayout();
         SuspendLayout();
 
-        // Hero Header
-        headerBar.IconKind = StudioIconKind.Chat;
-        headerBar.IconAccent = StudioTheme.RoyalBlue;
-        headerBar.Title = "Studio Messages";
-        headerBar.Subtitle = "Asenkron TCP/IP Sohbet İstemcisi — Genel Oda ve Özel Mesajlaşma";
-        headerBar.BadgeText = "Bağlı Değil";
-
-        // Workspace
-        pnlWorkspace.Dock = DockStyle.Fill;
-        pnlWorkspace.BackColor = StudioTheme.AppCanvas;
-        pnlWorkspace.Padding = new Padding(18, 14, 18, 14);
-        pnlWorkspace.Controls.Add(splitAna);
-        pnlWorkspace.Controls.Add(cardBaglanti);
-
-        // Top Connection Card
-        cardBaglanti.Dock = DockStyle.Top;
-        cardBaglanti.Height = 64;
-        cardBaglanti.Padding = new Padding(14, 12, 14, 12);
-        cardBaglanti.Controls.AddRange(new Control[]
+        // Left Sidebar (295px Deep Indigo)
+        pnlSidebar.Dock = DockStyle.Left;
+        pnlSidebar.Width = 295;
+        pnlSidebar.BackColor = MessengerTheme.SidebarBg;
+        pnlSidebar.Padding = new Padding(16);
+        pnlSidebar.Controls.AddRange(new Control[]
         {
-            lblIp, txtHost, lblPort, numPort, lblKullanici, txtKullaniciAdi, btnBaglan, btnBaglantiyiKes
+            lblBrand, lblConnBadge, lblIp, txtHost, lblPort, numPort,
+            lblKullanici, txtKullaniciAdi, btnBaglan, btnBaglantiyiKes,
+            lblKisilerBaslik, lstKullanicilar, btnSohbetKaydet
         });
-        cardBaglanti.Resize += (_, _) =>
+        pnlSidebar.Resize += (_, _) =>
         {
-            int right = cardBaglanti.ClientSize.Width - 14;
-            btnBaglantiyiKes.Left = right - btnBaglantiyiKes.Width;
-            btnBaglan.Left = btnBaglantiyiKes.Left - btnBaglan.Width - 10;
+            btnSohbetKaydet.Top = pnlSidebar.ClientSize.Height - btnSohbetKaydet.Height - 16;
+            lstKullanicilar.Height = Math.Max(100, btnSohbetKaydet.Top - lstKullanicilar.Top - 12);
         };
 
-        lblIp.Location = new Point(14, 21);
-        lblIp.Size = new Size(28, 22);
-        lblIp.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-        lblIp.ForeColor = StudioTheme.TextSecondary;
-        lblIp.Text = "IP";
+        lblBrand.Location = new Point(16, 16);
+        lblBrand.Size = new Size(263, 24);
+        lblBrand.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
+        lblBrand.ForeColor = Color.White;
+        lblBrand.Text = "PULSE MESSENGER";
 
-        txtHost.Location = new Point(44, 12);
-        txtHost.Size = new Size(138, 38);
+        lblConnBadge.Location = new Point(16, 44);
+        lblConnBadge.Size = new Size(263, 26);
+        lblConnBadge.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+        lblConnBadge.BackColor = MessengerTheme.RoseSoft;
+        lblConnBadge.ForeColor = Color.FromArgb(254, 205, 211);
+        lblConnBadge.TextAlign = ContentAlignment.MiddleCenter;
+        lblConnBadge.Text = "Çevrimdışı — Bağlı Değil";
+
+        lblIp.Location = new Point(16, 82);
+        lblIp.Size = new Size(165, 16);
+        lblIp.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
+        lblIp.ForeColor = MessengerTheme.TextDimSide;
+        lblIp.Text = "SUNUCU IP";
+
+        txtHost.Location = new Point(16, 100);
+        txtHost.Size = new Size(168, 34);
         txtHost.Text = "127.0.0.1";
 
-        lblPort.Location = new Point(194, 21);
-        lblPort.Size = new Size(38, 22);
-        lblPort.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-        lblPort.ForeColor = StudioTheme.TextSecondary;
-        lblPort.Text = "Port";
+        lblPort.Location = new Point(194, 82);
+        lblPort.Size = new Size(85, 16);
+        lblPort.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
+        lblPort.ForeColor = MessengerTheme.TextDimSide;
+        lblPort.Text = "PORT";
 
-        numPort.Location = new Point(236, 18);
-        numPort.Size = new Size(76, 26);
+        numPort.Location = new Point(194, 103);
+        numPort.Size = new Size(85, 28);
+        numPort.BackColor = MessengerTheme.SidebarInput;
+        numPort.ForeColor = MessengerTheme.TextLight;
         numPort.Font = new Font("Segoe UI", 9.5F);
         numPort.Minimum = 1024;
         numPort.Maximum = 65535;
         numPort.Value = 5000;
 
-        lblKullanici.Location = new Point(324, 21);
-        lblKullanici.Size = new Size(76, 22);
-        lblKullanici.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-        lblKullanici.ForeColor = StudioTheme.TextSecondary;
-        lblKullanici.Text = "Kullanıcı";
+        lblKullanici.Location = new Point(16, 144);
+        lblKullanici.Size = new Size(263, 16);
+        lblKullanici.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
+        lblKullanici.ForeColor = MessengerTheme.TextDimSide;
+        lblKullanici.Text = "KULLANICI ADI";
 
-        txtKullaniciAdi.Location = new Point(404, 12);
-        txtKullaniciAdi.Size = new Size(168, 38);
+        txtKullaniciAdi.Location = new Point(16, 162);
+        txtKullaniciAdi.Size = new Size(263, 34);
         txtKullaniciAdi.Text = "Utku";
 
-        btnBaglan.Variant = StudioButtonVariant.Primary;
-        btnBaglan.Glyph = StudioGlyph.Link;
-        btnBaglan.Location = new Point(710, 12);
-        btnBaglan.Size = new Size(116, 38);
+        btnBaglan.Variant = MsgBtnVariant.Emerald;
+        btnBaglan.Glyph = MsgBtnGlyph.Link;
+        btnBaglan.Location = new Point(16, 206);
+        btnBaglan.Size = new Size(134, 36);
         btnBaglan.Text = "Bağlan";
         btnBaglan.Click += BtnBaglan_Click;
 
-        btnBaglantiyiKes.Variant = StudioButtonVariant.Destructive;
-        btnBaglantiyiKes.Glyph = StudioGlyph.Unlink;
-        btnBaglantiyiKes.Location = new Point(836, 12);
-        btnBaglantiyiKes.Size = new Size(136, 38);
+        btnBaglantiyiKes.Variant = MsgBtnVariant.Rose;
+        btnBaglantiyiKes.Glyph = MsgBtnGlyph.Unlink;
+        btnBaglantiyiKes.Location = new Point(158, 206);
+        btnBaglantiyiKes.Size = new Size(121, 36);
         btnBaglantiyiKes.Enabled = false;
-        btnBaglantiyiKes.Text = "Bağlantıyı Kes";
+        btnBaglantiyiKes.Text = "Kes";
         btnBaglantiyiKes.Click += BtnBaglantiyiKes_Click;
 
-        // SplitContainer
-        splitAna.Dock = DockStyle.Fill;
-        splitAna.BackColor = StudioTheme.AppCanvas;
-        splitAna.SplitterDistance = 275;
-        splitAna.SplitterWidth = 14;
-        splitAna.Panel1.BackColor = StudioTheme.AppCanvas;
-        splitAna.Panel1.Padding = new Padding(0, 14, 0, 0);
-        splitAna.Panel2.BackColor = StudioTheme.AppCanvas;
-        splitAna.Panel2.Padding = new Padding(0, 14, 0, 0);
-        splitAna.Panel1.Controls.Add(cardKisiler);
-        splitAna.Panel2.Controls.Add(cardSohbet);
+        lblKisilerBaslik.Location = new Point(16, 258);
+        lblKisilerBaslik.Size = new Size(263, 20);
+        lblKisilerBaslik.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+        lblKisilerBaslik.ForeColor = Color.FromArgb(165, 180, 252);
+        lblKisilerBaslik.Text = "KANALLAR VE ÇEVRİMİÇİ KİŞİLER";
 
-        cardKisiler.Dock = DockStyle.Fill;
-        cardKisiler.Padding = new Padding(14);
-        cardKisiler.Controls.Add(lstKullanicilar);
-        cardKisiler.Controls.Add(lblKisilerBaslik);
-        cardKisiler.Controls.Add(btnSohbetKaydet);
-
-        lblKisilerBaslik.Dock = DockStyle.Top;
-        lblKisilerBaslik.Height = 28;
-        lblKisilerBaslik.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
-        lblKisilerBaslik.ForeColor = StudioTheme.TextPrimary;
-        lblKisilerBaslik.Text = "Odalar ve Kişiler";
-
-        lstKullanicilar.Dock = DockStyle.Fill;
+        lstKullanicilar.Location = new Point(16, 282);
+        lstKullanicilar.Size = new Size(263, 300);
         lstKullanicilar.BorderStyle = BorderStyle.None;
-        lstKullanicilar.BackColor = StudioTheme.CardSurface;
+        lstKullanicilar.BackColor = MessengerTheme.SidebarBg;
         lstKullanicilar.DrawMode = DrawMode.OwnerDrawFixed;
         lstKullanicilar.ItemHeight = 42;
         lstKullanicilar.IntegralHeight = false;
         lstKullanicilar.DrawItem += LstKullanicilar_DrawItem;
         lstKullanicilar.SelectedIndexChanged += LstKullanicilar_SelectedIndexChanged;
 
-        btnSohbetKaydet.Variant = StudioButtonVariant.Secondary;
-        btnSohbetKaydet.Glyph = StudioGlyph.Export;
-        btnSohbetKaydet.Dock = DockStyle.Bottom;
-        btnSohbetKaydet.Height = 38;
+        btnSohbetKaydet.Variant = MsgBtnVariant.DarkGhost;
+        btnSohbetKaydet.Glyph = MsgBtnGlyph.Export;
+        btnSohbetKaydet.Location = new Point(16, 608);
+        btnSohbetKaydet.Size = new Size(263, 36);
         btnSohbetKaydet.Text = "Sohbeti Kaydet (.txt)";
         btnSohbetKaydet.Click += BtnSohbetKaydet_Click;
 
-        // Conversation Card
-        cardSohbet.Dock = DockStyle.Fill;
-        cardSohbet.Padding = new Padding(16);
-        cardSohbet.Controls.Add(bubblePanel);
-        cardSohbet.Controls.Add(lblSohbetBaslik);
-        cardSohbet.Controls.Add(pnlGonderBar);
+        // Right Full-Height Conversation Stage
+        pnlConversation.Dock = DockStyle.Fill;
+        pnlConversation.BackColor = MessengerTheme.StageBg;
+        pnlConversation.Controls.Add(bubblePanel);
+        pnlConversation.Controls.Add(pnlStageContext);
+        pnlConversation.Controls.Add(pnlGonderBar);
 
-        lblSohbetBaslik.Dock = DockStyle.Top;
-        lblSohbetBaslik.Height = 30;
+        pnlStageContext.Dock = DockStyle.Top;
+        pnlStageContext.Height = 46;
+        pnlStageContext.BackColor = Color.White;
+        pnlStageContext.Padding = new Padding(18, 0, 18, 0);
+        pnlStageContext.Controls.Add(lblStageMeta);
+        pnlStageContext.Controls.Add(lblSohbetBaslik);
+
+        lblSohbetBaslik.Dock = DockStyle.Left;
+        lblSohbetBaslik.Width = 360;
         lblSohbetBaslik.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
-        lblSohbetBaslik.ForeColor = StudioTheme.TextPrimary;
-        lblSohbetBaslik.Text = "Alıcı: Herkes (Genel Oda)";
+        lblSohbetBaslik.ForeColor = MessengerTheme.TextDark;
+        lblSohbetBaslik.TextAlign = ContentAlignment.MiddleLeft;
+        lblSohbetBaslik.Text = "# Herkes (Genel Oda)";
+
+        lblStageMeta.Dock = DockStyle.Right;
+        lblStageMeta.Width = 260;
+        lblStageMeta.Font = new Font("Segoe UI", 8.8F, FontStyle.Bold);
+        lblStageMeta.ForeColor = MessengerTheme.TextMutedLight;
+        lblStageMeta.TextAlign = ContentAlignment.MiddleRight;
+        lblStageMeta.Text = "Çevrimiçi: 0 kişi";
 
         bubblePanel.Dock = DockStyle.Fill;
 
         pnlGonderBar.Dock = DockStyle.Bottom;
-        pnlGonderBar.BackColor = StudioTheme.CardSurface;
-        pnlGonderBar.Height = 52;
-        pnlGonderBar.Padding = new Padding(0, 12, 0, 0);
+        pnlGonderBar.Height = 64;
+        pnlGonderBar.BackColor = Color.White;
+        pnlGonderBar.Padding = new Padding(16, 12, 16, 12);
         pnlGonderBar.Controls.Add(txtMesaj);
         pnlGonderBar.Controls.Add(btnGonder);
         pnlGonderBar.Resize += (_, _) =>
         {
-            btnGonder.Left = pnlGonderBar.ClientSize.Width - btnGonder.Width;
-            txtMesaj.Width = Math.Max(140, btnGonder.Left - 10);
+            btnGonder.Left = pnlGonderBar.ClientSize.Width - btnGonder.Width - 16;
+            txtMesaj.Width = Math.Max(140, btnGonder.Left - 26);
         };
 
-        txtMesaj.Location = new Point(0, 12);
-        txtMesaj.Size = new Size(520, 38);
-        txtMesaj.PlaceholderText = "Mesajınızı yazın ve Enter'a basın...";
+        txtMesaj.Location = new Point(16, 13);
+        txtMesaj.Size = new Size(560, 38);
+        txtMesaj.PlaceholderText = "Mesajınızı yazın ve Enter ile gönderin...";
         txtMesaj.Enabled = false;
         txtMesaj.InputKeyDown += TxtMesaj_KeyDown;
 
-        btnGonder.Variant = StudioButtonVariant.Primary;
-        btnGonder.Glyph = StudioGlyph.Send;
-        btnGonder.Location = new Point(530, 12);
-        btnGonder.Size = new Size(146, 38);
+        btnGonder.Variant = MsgBtnVariant.Indigo;
+        btnGonder.Glyph = MsgBtnGlyph.Send;
+        btnGonder.Location = new Point(586, 13);
+        btnGonder.Size = new Size(122, 38);
         btnGonder.Enabled = false;
-        btnGonder.Text = "Mesaj Gönder";
+        btnGonder.Text = "Gönder";
         btnGonder.Click += BtnGonder_Click;
 
-        // MainForm
+        // ClientForm
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
-        BackColor = StudioTheme.AppCanvas;
+        BackColor = MessengerTheme.StageBg;
         ClientSize = new Size(1020, 660);
-        MinimumSize = new Size(860, 520);
-        Controls.Add(pnlWorkspace);
-        Controls.Add(footerBar);
-        Controls.Add(headerBar);
+        MinimumSize = new Size(840, 540);
+        Controls.Add(pnlConversation);
+        Controls.Add(pnlSidebar);
         Name = "ClientForm";
         StartPosition = FormStartPosition.CenterScreen;
-        Text = "YMH 219 — Studio Messages İstemcisi";
+        Text = "YMH 219 — Pulse Messenger İstemcisi";
         Load += ClientForm_Load;
         FormClosing += ClientForm_FormClosing;
 
-        pnlWorkspace.ResumeLayout(false);
-        cardBaglanti.ResumeLayout(false);
+        pnlSidebar.ResumeLayout(false);
         ((System.ComponentModel.ISupportInitialize)numPort).EndInit();
-        splitAna.Panel1.ResumeLayout(false);
-        splitAna.Panel2.ResumeLayout(false);
-        ((System.ComponentModel.ISupportInitialize)splitAna).EndInit();
-        splitAna.ResumeLayout(false);
-        cardKisiler.ResumeLayout(false);
-        cardSohbet.ResumeLayout(false);
+        pnlConversation.ResumeLayout(false);
+        pnlStageContext.ResumeLayout(false);
         pnlGonderBar.ResumeLayout(false);
         ResumeLayout(false);
     }

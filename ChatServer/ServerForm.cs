@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -29,27 +30,36 @@ public partial class ServerForm : Form
     private void ServerForm_Load(object? sender, EventArgs e)
     {
         UpdateServerState(false);
-        Shown += (_, _) =>
+
+        bool autoStart = false;
+        string[] args = Environment.GetCommandLineArgs();
+        for (int i = 0; i < args.Length; i++)
         {
-            int avail = splitAna.ClientSize.Width;
-            if (avail > 600)
+            if (args[i] == "--port" && i + 1 < args.Length && int.TryParse(args[i + 1], out int p))
             {
-                splitAna.Panel1MinSize = 260;
-                splitAna.Panel2MinSize = 300;
-                splitAna.FixedPanel = FixedPanel.Panel1;
-                splitAna.SplitterDistance = Math.Clamp(310, 260, avail - 300);
+                numPort.Value = Math.Clamp(p, (int)numPort.Minimum, (int)numPort.Maximum);
             }
-        };
+            else if (args[i] == "--start")
+            {
+                autoStart = true;
+            }
+        }
+
+        if (autoStart)
+        {
+            StartServer();
+        }
     }
 
-    private void BtnBaslat_Click(object? sender, EventArgs e)
+    private void BtnBaslat_Click(object? sender, EventArgs e) => StartServer();
+
+    private void StartServer()
     {
         try
         {
             int port = (int)numPort.Value;
             _server.Start(port);
             tilePort.UpdateMetric("Dinlenen Port", port.ToString());
-            footerBar.SetStatus($"Sunucu {port} portunda dinleniyor.", "TCP/IP Aktif", StudioTheme.Emerald);
         }
         catch (Exception ex)
         {
@@ -60,7 +70,6 @@ public partial class ServerForm : Form
     private void BtnDurdur_Click(object? sender, EventArgs e)
     {
         _server.Stop();
-        footerBar.SetStatus("Sunucu durduruldu.", "Kapalı", StudioTheme.Rose);
     }
 
     private async void BtnDuyuru_Click(object? sender, EventArgs e)
@@ -147,8 +156,8 @@ public partial class ServerForm : Form
             {
                 lstIstemciler.Items.Add(client);
             }
-            lblIstemciler.Text = $"Bağlı İstemciler ({clients.Count})";
-            tileIstemci.UpdateMetric("Bağlı İstemci", clients.Count.ToString());
+            lblIstemciler.Text = $"BAĞLI İSTEMCİLER ({clients.Count})";
+            tileIstemci.UpdateMetric("Aktif İstemci", clients.Count.ToString());
         }
         finally
         {
@@ -173,11 +182,15 @@ public partial class ServerForm : Form
 
         if (running)
         {
-            headerBar.SetBadge($"Sunucu Aktif (:{_server.Port})", StudioTheme.EmeraldSoft, StudioTheme.EmeraldHover, StudioTheme.Emerald);
+            lblStateBadge.BackColor = NocTheme.EmeraldSoft;
+            lblStateBadge.ForeColor = Color.FromArgb(167, 243, 208);
+            lblStateBadge.Text = $"SUNUCU AKTİF (PORT :{_server.Port})";
         }
         else
         {
-            headerBar.SetBadge("Sunucu Kapalı", StudioTheme.RoseSoft, StudioTheme.RoseHover, StudioTheme.Rose);
+            lblStateBadge.BackColor = NocTheme.RoseSoft;
+            lblStateBadge.ForeColor = Color.FromArgb(254, 205, 211);
+            lblStateBadge.Text = "SUNUCU KAPALI";
         }
     }
 
@@ -190,30 +203,33 @@ public partial class ServerForm : Form
         g.SmoothingMode = SmoothingMode.AntiAlias;
         g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
 
-        using SolidBrush bg = new(StudioTheme.CardSurface);
+        using SolidBrush bg = new(NocTheme.RailBg);
         g.FillRectangle(bg, e.Bounds);
 
         Rectangle card = new(e.Bounds.X + 2, e.Bounds.Y + 3, e.Bounds.Width - 6, e.Bounds.Height - 6);
-        using GraphicsPath path = StudioTheme.CreateRoundedRect(card, 10f);
-        using SolidBrush cardBg = new(StudioTheme.InputSurface);
-        using Pen cardBorder = new(StudioTheme.CardBorder, 1f);
+        using GraphicsPath path = NocTheme.CreateRoundedRect(card, 8f);
+        using SolidBrush cardBg = new(NocTheme.CardBg);
+        using Pen cardBorder = new(NocTheme.CardBorder, 1f);
         g.FillPath(cardBg, path);
         g.DrawPath(cardBorder, path);
 
         RectangleF av = new(card.X + 10, card.Y + 8, 24, 24);
-        using SolidBrush avBrush = new(StudioTheme.Emerald);
+        using SolidBrush avBrush = new(NocTheme.Emerald);
         g.FillEllipse(avBrush, av);
         string initial = string.IsNullOrWhiteSpace(client.Username) ? "?" : client.Username[..1].ToUpperInvariant();
-        TextRenderer.DrawText(g, initial, new Font("Segoe UI", 8.5F, FontStyle.Bold), Rectangle.Round(av), Color.White,
-            TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+        using Font avFont = new("Segoe UI", 8.5F, FontStyle.Bold);
+        using Font nameFont = new("Segoe UI", 9.5F, FontStyle.Bold);
+        using Font subFont = new("Consolas", 8F);
+        TextRenderer.DrawText(g, initial, avFont, Rectangle.Round(av), Color.White,
+            TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
 
-        TextRenderer.DrawText(g, client.Username, new Font("Segoe UI", 9.5F, FontStyle.Bold),
-            new Rectangle(card.X + 42, card.Y + 4, card.Width - 52, 18), StudioTheme.TextPrimary,
-            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+        TextRenderer.DrawText(g, client.Username, nameFont,
+            new Rectangle(card.X + 42, card.Y + 4, card.Width - 52, 18), NocTheme.TextBright,
+            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
 
-        TextRenderer.DrawText(g, $"{client.EndPoint} • {client.ConnectedAt:HH:mm:ss}", new Font("Segoe UI", 8F),
-            new Rectangle(card.X + 42, card.Y + 21, card.Width - 52, 15), StudioTheme.TextMuted,
-            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+        TextRenderer.DrawText(g, $"{client.EndPoint} • {client.ConnectedAt:HH:mm:ss}", subFont,
+            new Rectangle(card.X + 42, card.Y + 21, card.Width - 52, 15), NocTheme.TextDim,
+            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
     }
 
     private void ServerForm_FormClosing(object? sender, FormClosingEventArgs e)
