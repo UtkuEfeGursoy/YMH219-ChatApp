@@ -60,6 +60,22 @@ public class TcpChatServer : IDisposable
         _ = AcceptLoopAsync(_cts.Token);
     }
 
+    public async Task BroadcastSystemAnnouncementAsync(string text)
+    {
+        if (!IsRunning || string.IsNullOrWhiteSpace(text)) return;
+
+        ChatMessage notice = new()
+        {
+            Type = MessageType.System,
+            Sender = "Sunucu Duyurusu",
+            Content = text.Trim(),
+            Timestamp = DateTime.Now
+        };
+
+        Log(notice.ToFormattedLine());
+        await BroadcastAsync(notice, _cts?.Token ?? CancellationToken.None);
+    }
+
     public void Stop()
     {
         if (!IsRunning)

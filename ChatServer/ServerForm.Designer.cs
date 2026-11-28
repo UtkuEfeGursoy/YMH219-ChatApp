@@ -14,52 +14,61 @@ partial class ServerForm
         base.Dispose(disposing);
     }
 
-    private Panel pnlHeader = null!;
-    private Label lblTitle = null!;
-    private AppleStatusBadge badgeDurum = null!;
-    private Panel pnlHeaderBorder = null!;
-    private Panel pnlMain = null!;
-    private AppleCardPanel cardKontrol = null!;
+    private StudioHeaderBar headerBar = null!;
+    private StudioFooterBar footerBar = null!;
+    private Panel pnlWorkspace = null!;
+
+    private Panel pnlStats = null!;
+    private StudioStatTile tilePort = null!;
+    private StudioStatTile tileIstemci = null!;
+    private StudioStatTile tileMesaj = null!;
+
+    private StudioCard cardKontrol = null!;
     private Label lblPort = null!;
     private NumericUpDown numPort = null!;
-    private AppleButton btnBaslat = null!;
-    private AppleButton btnDurdur = null!;
-    private AppleButton btnKaydetLog = null!;
+    private StudioButton btnBaslat = null!;
+    private StudioButton btnDurdur = null!;
+    private StudioTextBox txtDuyuru = null!;
+    private StudioButton btnDuyuru = null!;
+    private StudioButton btnKaydetLog = null!;
+
     private SplitContainer splitAna = null!;
-    private AppleCardPanel cardIstemciler = null!;
+    private StudioCard cardIstemciler = null!;
     private Label lblIstemciler = null!;
     private ListBox lstIstemciler = null!;
-    private AppleCardPanel cardLog = null!;
+    private StudioCard cardLog = null!;
     private Label lblLog = null!;
     private RichTextBox rtbLog = null!;
-    private StatusStrip statusStrip1 = null!;
-    private ToolStripStatusLabel lblAltBilgi = null!;
 
     private void InitializeComponent()
     {
-        pnlHeader = new Panel();
-        lblTitle = new Label();
-        badgeDurum = new AppleStatusBadge();
-        pnlHeaderBorder = new Panel();
-        pnlMain = new Panel();
-        cardKontrol = new AppleCardPanel();
+        headerBar = new StudioHeaderBar();
+        footerBar = new StudioFooterBar();
+        pnlWorkspace = new Panel();
+        pnlStats = new Panel();
+        tilePort = new StudioStatTile();
+        tileIstemci = new StudioStatTile();
+        tileMesaj = new StudioStatTile();
+
+        cardKontrol = new StudioCard();
         lblPort = new Label();
         numPort = new NumericUpDown();
-        btnBaslat = new AppleButton();
-        btnDurdur = new AppleButton();
-        btnKaydetLog = new AppleButton();
+        btnBaslat = new StudioButton();
+        btnDurdur = new StudioButton();
+        txtDuyuru = new StudioTextBox();
+        btnDuyuru = new StudioButton();
+        btnKaydetLog = new StudioButton();
+
         splitAna = new SplitContainer();
-        cardIstemciler = new AppleCardPanel();
+        cardIstemciler = new StudioCard();
         lblIstemciler = new Label();
         lstIstemciler = new ListBox();
-        cardLog = new AppleCardPanel();
+        cardLog = new StudioCard();
         lblLog = new Label();
         rtbLog = new RichTextBox();
-        statusStrip1 = new StatusStrip();
-        lblAltBilgi = new ToolStripStatusLabel();
 
-        pnlHeader.SuspendLayout();
-        pnlMain.SuspendLayout();
+        pnlWorkspace.SuspendLayout();
+        pnlStats.SuspendLayout();
         cardKontrol.SuspendLayout();
         ((System.ComponentModel.ISupportInitialize)numPort).BeginInit();
         ((System.ComponentModel.ISupportInitialize)splitAna).BeginInit();
@@ -68,148 +77,189 @@ partial class ServerForm
         splitAna.SuspendLayout();
         cardIstemciler.SuspendLayout();
         cardLog.SuspendLayout();
-        statusStrip1.SuspendLayout();
         SuspendLayout();
 
-        pnlHeader.Dock = DockStyle.Top;
-        pnlHeader.BackColor = AppleTheme.WindowBackground;
-        pnlHeader.Size = new Size(920, 58);
-        pnlHeader.Padding = new Padding(16, 12, 16, 10);
-        pnlHeader.Controls.Add(badgeDurum);
-        pnlHeader.Controls.Add(lblTitle);
+        // Hero Header
+        headerBar.IconKind = StudioIconKind.Chat;
+        headerBar.IconAccent = StudioTheme.Emerald;
+        headerBar.Title = "TCP Chat Server";
+        headerBar.Subtitle = "Çoklu İstemci TCP/IP Sunucusu, Yayın ve Duyuru Konsolu";
+        headerBar.BadgeText = "Sunucu Kapalı";
 
-        lblTitle.Location = new Point(16, 15);
-        lblTitle.Size = new Size(340, 28);
-        lblTitle.Font = AppleTheme.FontTitle;
-        lblTitle.ForeColor = AppleTheme.TextPrimary;
-        lblTitle.Text = "TCP Sohbet Sunucusu";
+        // Workspace
+        pnlWorkspace.Dock = DockStyle.Fill;
+        pnlWorkspace.BackColor = StudioTheme.AppCanvas;
+        pnlWorkspace.Padding = new Padding(18, 14, 18, 14);
+        pnlWorkspace.Controls.Add(splitAna);
+        pnlWorkspace.Controls.Add(cardKontrol);
+        pnlWorkspace.Controls.Add(pnlStats);
 
-        badgeDurum.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        badgeDurum.Location = new Point(688, 15);
-        badgeDurum.Size = new Size(216, 28);
-        badgeDurum.Text = "Sunucu Kapalı";
+        // KPI Tiles
+        pnlStats.Dock = DockStyle.Top;
+        pnlStats.BackColor = StudioTheme.AppCanvas;
+        pnlStats.Height = 78;
+        pnlStats.Padding = new Padding(0, 0, 0, 10);
+        pnlStats.Controls.AddRange(new Control[] { tilePort, tileIstemci, tileMesaj });
+        pnlStats.Resize += (_, _) =>
+        {
+            int w = pnlStats.ClientSize.Width;
+            int tileW = (w - 24) / 3;
+            tilePort.Width = tileW;
+            tileIstemci.Left = tileW + 12;
+            tileIstemci.Width = tileW;
+            tileMesaj.Left = (tileW + 12) * 2;
+            tileMesaj.Width = w - tileMesaj.Left;
+        };
 
-        pnlHeaderBorder.Dock = DockStyle.Top;
-        pnlHeaderBorder.Height = 1;
-        pnlHeaderBorder.BackColor = AppleTheme.HairlineBorder;
+        tilePort.Location = new Point(0, 0);
+        tilePort.Size = new Size(300, 68);
+        tilePort.AccentColor = StudioTheme.RoyalBlue;
+        tilePort.Caption = "Dinlenen Port";
+        tilePort.ValueText = "5000";
 
-        pnlMain.Dock = DockStyle.Fill;
-        pnlMain.BackColor = AppleTheme.WindowBackground;
-        pnlMain.Padding = new Padding(16, 12, 16, 12);
-        pnlMain.Controls.Add(splitAna);
-        pnlMain.Controls.Add(cardKontrol);
+        tileIstemci.Location = new Point(312, 0);
+        tileIstemci.Size = new Size(300, 68);
+        tileIstemci.AccentColor = StudioTheme.Emerald;
+        tileIstemci.Caption = "Bağlı İstemci";
+        tileIstemci.ValueText = "0";
 
+        tileMesaj.Location = new Point(624, 0);
+        tileMesaj.Size = new Size(300, 68);
+        tileMesaj.AccentColor = StudioTheme.Violet;
+        tileMesaj.Caption = "Kayıtlı Olay";
+        tileMesaj.ValueText = "0";
+
+        // Control & Announcement Card
         cardKontrol.Dock = DockStyle.Top;
-        cardKontrol.Size = new Size(888, 62);
+        cardKontrol.Height = 110;
         cardKontrol.Padding = new Padding(14, 12, 14, 12);
-        cardKontrol.Controls.AddRange(new Control[] { lblPort, numPort, btnBaslat, btnDurdur, btnKaydetLog });
+        cardKontrol.Controls.AddRange(new Control[]
+        {
+            lblPort, numPort, btnBaslat, btnDurdur, btnKaydetLog, txtDuyuru, btnDuyuru
+        });
+        cardKontrol.Resize += (_, _) =>
+        {
+            int w = Math.Max(400, cardKontrol.ClientSize.Width - 28);
+            btnKaydetLog.Left = 14 + w - btnKaydetLog.Width;
+            btnDuyuru.Left = 14 + w - btnDuyuru.Width;
+            txtDuyuru.Width = Math.Max(180, btnDuyuru.Left - 24);
+        };
 
-        lblPort.Location = new Point(14, 19);
-        lblPort.Size = new Size(46, 24);
-        lblPort.Font = AppleTheme.FontBody;
-        lblPort.ForeColor = AppleTheme.TextSecondary;
-        lblPort.Text = "Port:";
+        lblPort.Location = new Point(14, 20);
+        lblPort.Size = new Size(42, 22);
+        lblPort.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        lblPort.ForeColor = StudioTheme.TextSecondary;
+        lblPort.Text = "Port";
 
-        numPort.Location = new Point(62, 16);
-        numPort.Size = new Size(86, 26);
-        numPort.Font = AppleTheme.FontBody;
+        numPort.Location = new Point(60, 17);
+        numPort.Size = new Size(84, 26);
+        numPort.Font = new Font("Segoe UI", 9.5F);
         numPort.Minimum = 1024;
         numPort.Maximum = 65535;
         numPort.Value = 5000;
 
-        btnBaslat.Variant = AppleButtonVariant.Success;
-        btnBaslat.Location = new Point(164, 13);
-        btnBaslat.Size = new Size(148, 36);
+        btnBaslat.Variant = StudioButtonVariant.Success;
+        btnBaslat.Glyph = StudioGlyph.Play;
+        btnBaslat.Location = new Point(150, 12);
+        btnBaslat.Size = new Size(164, 38);
         btnBaslat.Text = "Sunucuyu Başlat";
         btnBaslat.Click += BtnBaslat_Click;
 
-        btnDurdur.Variant = AppleButtonVariant.Destructive;
-        btnDurdur.Location = new Point(322, 13);
-        btnDurdur.Size = new Size(140, 36);
+        btnDurdur.Variant = StudioButtonVariant.Destructive;
+        btnDurdur.Glyph = StudioGlyph.Stop;
+        btnDurdur.Location = new Point(324, 12);
+        btnDurdur.Size = new Size(168, 38);
         btnDurdur.Enabled = false;
         btnDurdur.Text = "Sunucuyu Durdur";
         btnDurdur.Click += BtnDurdur_Click;
 
-        btnKaydetLog.Variant = AppleButtonVariant.Secondary;
-        btnKaydetLog.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        btnKaydetLog.Location = new Point(714, 13);
-        btnKaydetLog.Size = new Size(160, 36);
-        btnKaydetLog.Text = "Geçmişi Kaydet (.txt)";
+        btnKaydetLog.Variant = StudioButtonVariant.Secondary;
+        btnKaydetLog.Glyph = StudioGlyph.Export;
+        btnKaydetLog.Location = new Point(774, 12);
+        btnKaydetLog.Size = new Size(176, 38);
+        btnKaydetLog.Text = "Geçmişi Kaydet";
         btnKaydetLog.Click += BtnKaydetLog_Click;
 
+        txtDuyuru.Location = new Point(14, 58);
+        txtDuyuru.Size = new Size(760, 38);
+        txtDuyuru.PlaceholderText = "Tüm bağlı istemcilere sistem duyurusu gönder...";
+        txtDuyuru.Enabled = false;
+        txtDuyuru.InputKeyDown += TxtDuyuru_KeyDown;
+
+        btnDuyuru.Variant = StudioButtonVariant.Primary;
+        btnDuyuru.Glyph = StudioGlyph.Send;
+        btnDuyuru.Location = new Point(784, 58);
+        btnDuyuru.Size = new Size(162, 38);
+        btnDuyuru.Enabled = false;
+        btnDuyuru.Text = "Duyuru Gönder";
+        btnDuyuru.Click += BtnDuyuru_Click;
+
+        // SplitContainer
         splitAna.Dock = DockStyle.Fill;
-        splitAna.Location = new Point(16, 86);
-        splitAna.Size = new Size(888, 430);
-        splitAna.SplitterDistance = 300;
-        splitAna.SplitterWidth = 12;
-        splitAna.BackColor = AppleTheme.WindowBackground;
-        splitAna.Panel1.BackColor = AppleTheme.WindowBackground;
+        splitAna.BackColor = StudioTheme.AppCanvas;
+        splitAna.SplitterDistance = 320;
+        splitAna.SplitterWidth = 14;
+        splitAna.Panel1.BackColor = StudioTheme.AppCanvas;
         splitAna.Panel1.Padding = new Padding(0, 12, 0, 0);
-        splitAna.Panel2.BackColor = AppleTheme.WindowBackground;
+        splitAna.Panel2.BackColor = StudioTheme.AppCanvas;
         splitAna.Panel2.Padding = new Padding(0, 12, 0, 0);
         splitAna.Panel1.Controls.Add(cardIstemciler);
         splitAna.Panel2.Controls.Add(cardLog);
 
         cardIstemciler.Dock = DockStyle.Fill;
-        cardIstemciler.Padding = new Padding(14, 12, 14, 12);
+        cardIstemciler.Padding = new Padding(14);
         cardIstemciler.Controls.Add(lstIstemciler);
         cardIstemciler.Controls.Add(lblIstemciler);
 
         lblIstemciler.Dock = DockStyle.Top;
         lblIstemciler.Height = 28;
-        lblIstemciler.Font = AppleTheme.FontSection;
-        lblIstemciler.ForeColor = AppleTheme.TextPrimary;
+        lblIstemciler.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
+        lblIstemciler.ForeColor = StudioTheme.TextPrimary;
         lblIstemciler.Text = "Bağlı İstemciler (0)";
 
         lstIstemciler.Dock = DockStyle.Fill;
         lstIstemciler.BorderStyle = BorderStyle.None;
-        lstIstemciler.BackColor = AppleTheme.CardBackground;
-        lstIstemciler.ForeColor = AppleTheme.TextPrimary;
-        lstIstemciler.Font = AppleTheme.FontBody;
+        lstIstemciler.BackColor = StudioTheme.CardSurface;
+        lstIstemciler.DrawMode = DrawMode.OwnerDrawFixed;
+        lstIstemciler.ItemHeight = 46;
         lstIstemciler.IntegralHeight = false;
+        lstIstemciler.DrawItem += LstIstemciler_DrawItem;
 
         cardLog.Dock = DockStyle.Fill;
-        cardLog.Padding = new Padding(14, 12, 14, 12);
+        cardLog.Padding = new Padding(14);
         cardLog.Controls.Add(rtbLog);
         cardLog.Controls.Add(lblLog);
 
         lblLog.Dock = DockStyle.Top;
         lblLog.Height = 28;
-        lblLog.Font = AppleTheme.FontSection;
-        lblLog.ForeColor = AppleTheme.TextPrimary;
+        lblLog.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
+        lblLog.ForeColor = StudioTheme.TextPrimary;
         lblLog.Text = "Sunucu Olay ve Mesaj Kayıtları";
 
         rtbLog.Dock = DockStyle.Fill;
         rtbLog.BorderStyle = BorderStyle.None;
-        rtbLog.BackColor = AppleTheme.CardBackground;
-        rtbLog.ForeColor = AppleTheme.TextPrimary;
+        rtbLog.BackColor = StudioTheme.InputSurface;
+        rtbLog.ForeColor = StudioTheme.TextPrimary;
         rtbLog.Font = new Font("Consolas", 9.5F);
         rtbLog.ReadOnly = true;
 
-        statusStrip1.BackColor = AppleTheme.WindowBackground;
-        statusStrip1.ForeColor = AppleTheme.TextSecondary;
-        statusStrip1.Items.Add(lblAltBilgi);
-        lblAltBilgi.Spring = true;
-        lblAltBilgi.TextAlign = ContentAlignment.MiddleLeft;
-        lblAltBilgi.Text = "Hazır — Başlatmak için port seçip 'Sunucuyu Başlat' butonuna basın.";
-
+        // MainForm
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
-        BackColor = AppleTheme.WindowBackground;
-        ClientSize = new Size(920, 560);
-        MinimumSize = new Size(780, 460);
-        Controls.Add(pnlMain);
-        Controls.Add(pnlHeaderBorder);
-        Controls.Add(pnlHeader);
-        Controls.Add(statusStrip1);
+        BackColor = StudioTheme.AppCanvas;
+        ClientSize = new Size(1000, 640);
+        MinimumSize = new Size(840, 520);
+        Controls.Add(pnlWorkspace);
+        Controls.Add(footerBar);
+        Controls.Add(headerBar);
         Name = "ServerForm";
         StartPosition = FormStartPosition.CenterScreen;
-        Text = "YMH 219 — Chat Sunucusu (Apple Console Mimarisi)";
+        Text = "YMH 219 — TCP Chat Sunucusu";
         Load += ServerForm_Load;
         FormClosing += ServerForm_FormClosing;
 
-        pnlHeader.ResumeLayout(false);
-        pnlMain.ResumeLayout(false);
+        pnlWorkspace.ResumeLayout(false);
+        pnlStats.ResumeLayout(false);
         cardKontrol.ResumeLayout(false);
         ((System.ComponentModel.ISupportInitialize)numPort).EndInit();
         splitAna.Panel1.ResumeLayout(false);
@@ -218,9 +268,6 @@ partial class ServerForm
         splitAna.ResumeLayout(false);
         cardIstemciler.ResumeLayout(false);
         cardLog.ResumeLayout(false);
-        statusStrip1.ResumeLayout(false);
-        statusStrip1.PerformLayout();
         ResumeLayout(false);
-        PerformLayout();
     }
 }
