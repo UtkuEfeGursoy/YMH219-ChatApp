@@ -1,50 +1,30 @@
-<div align="center">
-
-# Pulse Messenger & Dark NOC — İstemci-Sunucu Chat (`YMH219-ChatApp`)
-
-**Asenkron TCP/IP soket mimarisi üzerinde kenar çubuklu modern istemci ve koyu NOC sunucu yönetim konsolu.**
-
-[![.NET](https://img.shields.io/badge/.NET-8.0%20LTS-512BD4?style=flat-square)](https://dotnet.microsoft.com/)
-[![Network](https://img.shields.io/badge/Protokol-TCP%2FIP%20async%2Fawait-4F46E5?style=flat-square)](#)
-[![Architecture](https://img.shields.io/badge/Çözüm-ChatCommon%20%2B%20Server%20%2B%20Client-38BDF8?style=flat-square)](#tasarım-sistemi-ve-uiux-mimarisi)
-[![E2E](https://img.shields.io/badge/E2E%20TCP%20Testi-Geçti-10B981?style=flat-square)](#bilinen-sınırlamalar--geliştirme-notları)
-
-</div>
-
----
+# YMH219-ChatApp — İstemci-Sunucu Chat Uygulaması (TCP/IP)
 
 ## Proje Adı ve Kısa Açıklama
+**YMH219-ChatApp**, Nesne Tabanlı Programlama (`YMH 219`) dersi kapsamında `TcpListener` ve `TcpClient` kullanılarak geliştirilmiş, çoklu istemci destekli asenkron bir istemci-sunucu sohbet uygulamasıdır.
 
-**YMH219-ChatApp**, Nesne Tabanlı Programlama (`YMH 219`) dersi kapsamında geliştirilmiş, `ChatCommon` ortak JSON mesajlaşma protokolünü paylaşan çok katmanlı bir **İstemci (`Pulse Messenger`) — Sunucu (`Pulse NOC`)** masaüstü sohbet sistemidir.
-
-> [!NOTE]
-> **İki Farklı Rol, İki Özgün Tasarım:** Sunucu yönetici zihniyeti için yüksek kontrastlı **Koyu NOC Konsolu (`ServerForm`)**, kullanıcı mesajlaşması için ise Derin İndigo kenar çubuklu ferah **Pulse Messenger (`ClientForm`)** tasarlandı.
-
----
+## Sınıf ve Mimari Yapı (OOP)
+| Proje / Sınıf | Konum | Sorumluluk |
+| :--- | :--- | :--- |
+| `ChatMessage` | `ChatCommon/Models/ChatMessage.cs` | İstemci ve sunucu arasındaki JSON satır bazlı mesaj protokolü (`Join`, `Leave`, `Broadcast`, `Private`, `System`, `UserList`) |
+| `TcpChatServer` | `ChatServer/Services/TcpChatServer.cs` | `TcpListener` ile çoklu istemci kabulü, mesaj yönlendirme, özel mesaj ve sistem duyurusu |
+| `ConnectedClientInfo` | `ChatServer/Models/ConnectedClientInfo.cs` | Bağlı istemcinin kullanıcı adı, IP/port uç noktası ve bağlantı saati |
+| `TcpChatClient` | `ChatClient/Services/TcpChatClient.cs` | `TcpClient` bağlantısı, `async/await` okuma/yazma döngüsü ve hata bildirimi |
+| `ChatBubblePanel` | `ChatClient/UI/ChatBubblePanel.cs` | Gelen/giden mesaj balonları, özel mesaj ve sistem rozeti çizimi |
 
 ## Kullanılan Teknoloji ve NuGet Paketleri
-
-| Katman | Teknoloji / Bileşen | Rolü |
-| :--- | :--- | :--- |
-| **Hedef Çatı** | `.NET 8.0 (LTS)` (`net8.0` + `net8.0-windows`) | Çapraz makine ve Visual Studio 2022+ tam uyumluluğu |
-| **Ağ İletişimi** | `TcpListener`, `TcpClient`, `NetworkStream`, `StreamReader/Writer` | Tam asenkron (`async/await`) çoklu istemci soket yönetimi |
-| **Arayüz** | `MessengerControls` + `ChatBubblePanel` (`ChatClient`), `NocControls` (`ChatServer`) | Yatay üst barsız özel GDI+ bileşenler |
-| **Harici NuGet Paketi** | Yok | Saf .NET 8 ağ ve serileştirme API'leri |
-
----
+- **Dil ve Çatı:** C# 12 / `.NET 8.0` (`net8.0` ortak kütüphane + `net8.0-windows` WinForms uygulamaları)
+- **Ağ İletişimi:** `System.Net.Sockets` (`TcpListener`, `TcpClient`, `NetworkStream`), `StreamReader`/`StreamWriter`, `async/await`
+- **Harici NuGet Paketi:** Yok
 
 ## Kurulum ve Çalıştırma Adımları
+### Visual Studio 2022+ ile Çalıştırma
+1. Depoyu klonlayın: `git clone https://github.com/UtkuEfeGursoy/YMH219-ChatApp.git`
+2. `YMH219-ChatApp.sln` dosyasını açın; önce `ChatServer` projesini, ardından bir veya daha fazla `ChatClient` örneğini başlatın.
 
-### 1. Visual Studio 2022+ ile Çalıştırma
+### .NET CLI ile Çalıştırma
 ```bash
-git clone https://github.com/UtkuEfeGursoy/YMH219-ChatApp.git
-```
-1. `YMH219-ChatApp.sln` dosyasını Visual Studio'da açın.
-2. Önce `ChatServer` projesini başlatın, ardından bir veya daha fazla `ChatClient` örneği çalıştırın.
-
-### 2. .NET CLI ile Çalıştırma
-```bash
-# Terminal 1 — Sunucu (isteğe bağlı: -- --port 5000 --start)
+# Terminal 1 — Sunucu
 dotnet run --project ChatServer/ChatServer.csproj
 
 # Terminal 2 — İstemci 1
@@ -54,54 +34,30 @@ dotnet run --project ChatClient/ChatClient.csproj -- --user Utku
 dotnet run --project ChatClient/ChatClient.csproj -- --user Zeynep
 ```
 
----
-
 ## Uygulamanın Temel Özellikleri
+- **Sunucu (`ChatServer`):** Port belirleme, `Başlat`/`Durdur`, bağlı istemcileri kullanıcı adı/IP/bağlantı saatiyle listeleme, tüm istemcilere **Sistem Duyurusu** gönderme ve logları `.txt` olarak kaydetme.
+- **İstemci (`ChatClient`):** Kullanıcı adı ile bağlanma, `Bağlan`/`Kes`, genel oda (`Herkes`) ve seçili kullanıcıya **Özel Mesaj (DM)** gönderimi, zaman damgalı mesaj akışı ve sohbet geçmişini `.txt` dosyasına kaydetme.
+- **Hata Yönetimi:** Sunucu kapalıyken bağlanma denemelerinde veya ağ kesintilerinde uygulama çökmeden kullanıcıya bilgi verilir.
 
-- **Çoklu İstemci Sunucu (`TcpChatServer`):** Dinleme portu ayarlama, `Başlat`/`Durdur`, sol NOC rayında `Dinlenen Port`, `Aktif İstemci`, `Kayıtlı Olay` sayacı, canlı istemci IP/saat listesi ve tüm bağlı istemcilere **Sistem Duyurusu Gönderme**.
-- **Kenar Çubuklu Sohbet İstemcisi (`TcpChatClient`):** Sol İndigo raydan tek tıkla bağlantı, `# Herkes (Genel Oda)` veya seçili kullanıcıya **Özel Mesaj (DM)** gönderimi, zaman damgalı balonlar ve `.txt` sohbet kaydı dışa aktarımı.
-- **Sağlam Hata Yönetimi:** Ulaşılamayan sunucu veya ani bağlantı kopmalarında uygulama çökmeden `Sistem` rozeti veya uyarı iletişim kutusuyla kullanıcıyı bilgilendirir.
-
----
-
-## Tasarım Sistemi ve UI/UX Mimarisi
-
-| Uygulama | Tasarım Yaklaşımı & Renk Token'ları |
-| :--- | :--- |
-| **`ChatClient` (Pulse Messenger)** | Sol `295px` Derin İndigo Ray (`#161B2E`) + Sağ `#F1F5F9` Konuşma Sahnesi · Kendi balonları `#4F46E5`, karşı taraf `#FFFFFF`, özel DM `#F3E8FF` |
-| **`ChatServer` (Pulse NOC Server)** | Sol `300px` Koyu Slate Ray (`#0F172A`) + Sağ `#090D16` Paket & Duyuru Terminali · Camgöbeği (`#38BDF8`) ve Zümrüt (`#10B981`) vurgular |
-| **Geometri Kuralı** | İki uygulamada da yatay üst bar yoktur; bağlantı ve yönetim kontrolleri sol sabit rayda gruplanmıştır |
-
----
-
-## Son Güncelleme — Neler Değişti (v3.0)?
-
-- **Üst Barlar Kaldırılarak İki Ayrı Arayüz Oluşturuldu:** İstemci tarafı `MessengerControls.cs` (Deep Indigo Sidebar), sunucu tarafı `NocControls.cs` (Dark NOC Rail) ile sıfırdan yenilendi.
-- **Canlı TCP Döngü Testi (E2E):** Gerçek `TcpListener` + 2 eşzamanlı `TcpChatClient` (`Utku` ve `Zeynep`) üzerinden genel yayın, özel DM, sunucu duyurusu ve kapalı port hata yakalama test edildi.
-
----
+## Arayüz Düzeni ve Yapılan İyileştirmeler
+- Üst bar kaldırılarak her iki uygulamaya işlevine uygun ayrı yerleşim verildi:
+  - `ChatClient`: Sol koyu kenar çubuğunda (`#161B2E`) bağlantı ve oda/kullanıcı listesi, sağda sohbet balonları ve mesaj gönderme alanı.
+  - `ChatServer`: Sol koyu kontrol rayında (`#0F172A`) sunucu istatistikleri ve bağlı istemci listesi, sağda (`#090D16`) log konsolu ve alt duyuru çubuğu.
+- Yerel döngü adresi (`127.0.0.1`) üzerinden canlı sunucu + 2 istemci bağlantısı, genel yayın, özel mesaj, duyuru ve ulaşılamayan port hata yönetimi test edilerek doğrulandı.
 
 ## Ekran Görüntüleri
 
-### 1. Pulse NOC Sunucu Konsolu (`2` Bağlı İstemci, Canlı Paketler ve Duyuru)
+### Sunucu Uygulaması (`ChatServer` — Bağlı İstemciler ve Paket Kayıtları)
 ![ChatServer Ekranı](docs/screenshot-1.png)
 
-### 2. Pulse Messenger İstemcisi (`Utku` & `Zeynep` Balonları ve Sistem Duyurusu)
+### İstemci Uygulaması (`ChatClient` — Çoklu Kullanıcı Mesajlaşması)
 ![ChatClient Ekranı](docs/screenshot-2.png)
 
----
-
 ## Bilinen Sınırlamalar / Geliştirme Notları
-
-- **Neden `.NET 8.0 (LTS)` Seçildi?** Farklı bilgisayarlarda ve Visual Studio 2022+ kurulumlarında uyumluluk sorunu yaşanmaması için uzun süreli destek (LTS) sürümü olan `.NET 8.0` hedeflenmiştir; `.NET 8` ve `.NET 10` dâhil güncel SDK'larla sorunsuz derlenir.
-- Varsayılan adres yerel ağ testi için `127.0.0.1:5000` olarak ayarlıdır; ağ üzerindeki farklı makineler için IP alanı değiştirilebilir.
-
----
+- Farklı bilgisayarlarda ve Visual Studio 2022+ sürümlerinde uyumluluk sorunu yaşanmaması için uzun süreli destek (LTS) sürümü olan `.NET 8.0` hedeflenmiştir; `.NET 8` ve `.NET 10` dâhil daha yeni SDK'larla sorunsuz derlenip çalışır.
+- Varsayılan bağlantı adresi yerel test için `127.0.0.1:5000` olarak ayarlanmıştır; aynı yerel ağdaki başka bir cihaz için sunucu IP'si değiştirilebilir.
 
 ## Öğrenci Bilgileri
-
-| Alan | Bilgi |
-| :--- | :--- |
-| **Adı Soyadı** | Utku Efe Gürsoy |
-| **Öğrenci Numarası** | `250542005` |
-| **Ders** | Nesne Tabanlı Programlama (`YMH 219`) |
+- **Adı Soyadı:** Utku Efe Gürsoy
+- **Öğrenci Numarası:** 250542005
+- **Ders:** Nesne Tabanlı Programlama (`YMH 219`)
